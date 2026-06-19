@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SEO Master Pro - Complete Website Analyzer</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #6366f1; --primary-dark: #4f46e5; --secondary: #ec4899;
+            --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --dark: #1e293b; --darker: #0f172a; --light: #f8fafc; --gray: #64748b;
+            --card-bg: rgba(255,255,255,0.05); --glass: rgba(255,255,255,0.1);
+        }
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: linear-gradient(135deg, var(--darker) 0%, var(--dark) 100%);
+            color: var(--light); min-height: 100vh; overflow-x: hidden;
+        }
+        .bg-animation { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; overflow: hidden; }
+        .bg-animation .circle { position: absolute; border-radius: 50%; background: linear-gradient(45deg, var(--primary), var(--secondary)); opacity: 0.1; animation: float 20s infinite ease-in-out; }
+        .bg-animation .circle:nth-child(1) { width: 400px; height: 400px; top: -100px; left: -100px; }
+        .bg-animation .circle:nth-child(2) { width: 300px; height: 300px; top: 50%; right: -50px; animation-delay: 5s; }
+        .bg-animation .circle:nth-child(3) { width: 250px; height: 250px; bottom: -50px; left: 30%; animation-delay: 10s; }
+        @keyframes float { 0%,100% { transform: translate(0,0) scale(1); } 33% { transform: translate(30px,-50px) scale(1.1); } 66% { transform: translate(-20px,20px) scale(0.9); } }
+        .header { background: rgba(15,23,42,0.8); backdrop-filter: blur(20px); border-bottom: 1px solid var(--glass); padding: 1rem 2rem; position: sticky; top: 0; z-index: 1000; }
+        .header-content { max-width: 1400px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+        .logo { display: flex; align-items: center; gap: 12px; font-size: 1.5rem; font-weight: 800; background: linear-gradient(135deg, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .logo i { font-size: 2rem; -webkit-text-fill-color: var(--primary); }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem; }
+        .input-section { text-align: center; padding: 3rem 0; }
+        .input-section h1 { font-size: 3rem; margin-bottom: 1rem; background: linear-gradient(135deg, #fff, var(--primary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .input-section p { color: var(--gray); font-size: 1.2rem; margin-bottom: 2rem; }
+        .input-group { display: flex; gap: 1rem; max-width: 800px; margin: 0 auto; background: var(--card-bg); padding: 0.5rem; border-radius: 16px; border: 1px solid var(--glass); backdrop-filter: blur(10px); }
+        .input-group input { flex: 1; background: transparent; border: none; padding: 1rem 1.5rem; color: var(--light); font-size: 1rem; outline: none; }
+        .input-group input::placeholder { color: var(--gray); }
+        .btn { padding: 1rem 2rem; border: none; border-radius: 12px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s ease; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-primary { background: linear-gradient(135deg, var(--primary), var(--primary-dark)); color: white; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(99,102,241,0.4); }
+        .btn-secondary { background: var(--glass); color: var(--light); border: 1px solid var(--glass); }
+        .btn-secondary:hover { background: rgba(255,255,255,0.2); }
+        .btn-success { background: linear-gradient(135deg, var(--success), #059669); color: white; }
+        .or-divider { display: flex; align-items: center; gap: 1rem; margin: 2rem 0; color: var(--gray); }
+        .or-divider::before, .or-divider::after { content: ''; flex: 1; height: 1px; background: var(--glass); }
+        .paste-section { max-width: 800px; margin: 0 auto; }
+        .paste-section textarea { width: 100%; min-height: 200px; background: var(--card-bg); border: 1px solid var(--glass); border-radius: 16px; padding: 1.5rem; color: var(--light); font-family: 'Courier New', monospace; font-size: 0.9rem; resize: vertical; outline: none; }
+        .paste-section textarea:focus { border-color: var(--primary); }
+        .loading { display: none; text-align: center; padding: 3rem; }
+        .loading.active { display: block; }
+        .spinner { width: 60px; height: 60px; border: 4px solid var(--glass); border-top-color: var(--primary); border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 1rem; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .dashboard { display: none; animation: fadeIn 0.5s ease; }
+        .dashboard.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .score-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .score-card { background: var(--card-bg); border: 1px solid var(--glass); border-radius: 20px; padding: 2rem; backdrop-filter: blur(10px); transition: transform 0.3s ease; }
+        .score-card:hover { transform: translateY(-5px); }
+        .score-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+        .score-title { font-size: 0.9rem; color: var(--gray); text-transform: uppercase; letter-spacing: 1px; }
+        .score-icon { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .score-icon.green { background: rgba(16,185,129,0.2); color: var(--success); }
+        .score-icon.yellow { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .score-icon.red { background: rgba(239,68,68,0.2); color: var(--danger); }
+        .score-icon.blue { background: rgba(99,102,241,0.2); color: var(--primary); }
+        .score-value { font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; }
+        .score-bar { height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; }
+        .score-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+        .score-bar-fill.green { background: var(--success); }
+        .score-bar-fill.yellow { background: var(--warning); }
+        .score-bar-fill.red { background: var(--danger); }
+        .score-bar-fill.blue { background: var(--primary); }
+        .overall-score { text-align: center; padding: 3rem; background: var(--card-bg); border: 1px solid var(--glass); border-radius: 20px; margin-bottom: 2rem; }
+        .circle-progress { position: relative; width: 200px; height: 200px; margin: 0 auto 1.5rem; }
+        .circle-progress svg { transform: rotate(-90deg); }
+        .circle-progress .track { fill: none; stroke: rgba(255,255,255,0.1); stroke-width: 12; }
+        .circle-progress .fill { fill: none; stroke-width: 12; stroke-linecap: round; transition: stroke-dashoffset 1.5s ease; }
+        .circle-progress .score-text { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 3rem; font-weight: 800; }
+        .grade-badge { display: inline-block; padding: 0.5rem 1.5rem; border-radius: 50px; font-size: 1.2rem; font-weight: 700; margin-top: 1rem; }
+        .grade-a { background: rgba(16,185,129,0.2); color: var(--success); }
+        .grade-b { background: rgba(59,130,246,0.2); color: #3b82f6; }
+        .grade-c { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .grade-d { background: rgba(239,68,68,0.2); color: var(--danger); }
+        .analysis-section { background: var(--card-bg); border: 1px solid var(--glass); border-radius: 20px; padding: 2rem; margin-bottom: 1.5rem; backdrop-filter: blur(10px); }
+        .section-header { display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--glass); }
+        .section-header i { font-size: 1.5rem; color: var(--primary); }
+        .section-header h2 { font-size: 1.3rem; }
+        .section-header .badge { margin-left: auto; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th, .data-table td { padding: 1rem; text-align: left; border-bottom: 1px solid var(--glass); }
+        .data-table th { color: var(--gray); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .data-table tr:hover { background: rgba(255,255,255,0.02); }
+        .status-badge { padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.8rem; font-weight: 600; }
+        .status-good { background: rgba(16,185,129,0.2); color: var(--success); }
+        .status-warn { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .status-bad { background: rgba(239,68,68,0.2); color: var(--danger); }
+        .keyword-cloud { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+        .keyword-tag { padding: 0.5rem 1rem; background: var(--glass); border: 1px solid var(--glass); border-radius: 50px; font-size: 0.9rem; transition: all 0.3s ease; cursor: pointer; }
+        .keyword-tag:hover { background: var(--primary); border-color: var(--primary); transform: translateY(-2px); }
+        .keyword-tag .volume { color: var(--gray); font-size: 0.8rem; margin-left: 0.5rem; }
+        .check-list { list-style: none; }
+        .check-list li { padding: 0.75rem 0; display: flex; align-items: center; gap: 12px; border-bottom: 1px solid var(--glass); }
+        .check-list li:last-child { border-bottom: none; }
+        .check-list i { font-size: 1.2rem; }
+        .check-list i.fa-check-circle { color: var(--success); }
+        .check-list i.fa-times-circle { color: var(--danger); }
+        .check-list i.fa-exclamation-circle { color: var(--warning); }
+        .rec-card { background: rgba(99,102,241,0.1); border: 1px solid rgba(99,102,241,0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1rem; }
+        .rec-card h4 { color: var(--primary); margin-bottom: 0.5rem; display: flex; align-items: center; gap: 8px; }
+        .rec-card p { color: var(--gray); line-height: 1.6; }
+        .rec-card .priority { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 50px; font-size: 0.75rem; font-weight: 600; margin-top: 0.5rem; }
+        .priority-high { background: rgba(239,68,68,0.2); color: var(--danger); }
+        .priority-medium { background: rgba(245,158,11,0.2); color: var(--warning); }
+        .priority-low { background: rgba(16,185,129,0.2); color: var(--success); }
+        .export-bar { display: flex; gap: 1rem; justify-content: center; margin: 2rem 0; flex-wrap: wrap; }
+        .meta-preview { background: white; color: #333; padding: 1.5rem; border-radius: 12px; margin-top: 1rem; font-family: Arial, sans-serif; }
+        .meta-preview .url { color: #202124; font-size: 0.9rem; margin-bottom: 0.5rem; }
+        .meta-preview .title { color: #8ab4f8; font-size: 1.2rem; text-decoration: none; display: block; margin-bottom: 0.5rem; }
+        .meta-preview .title:hover { text-decoration: underline; }
+        .meta-preview .desc { color: #4d5156; font-size: 0.9rem; line-height: 1.4; }
+        .server-status { display: inline-flex; align-items: center; gap: 8px; padding: 0.5rem 1rem; background: var(--card-bg); border: 1px solid var(--glass); border-radius: 50px; font-size: 0.85rem; }
+        .server-status .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--success); animation: pulse 2s infinite; }
+        .server-status .dot.offline { background: var(--danger); animation: none; }
+        @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .proxy-info { background: rgba(16,185,129,0.1); border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 1rem; margin: 1rem auto; text-align: left; max-width: 800px; }
+        .proxy-info h3 { color: var(--success); margin-bottom: 0.5rem; font-size: 1rem; }
+        .proxy-info p { color: var(--gray); font-size: 0.9rem; line-height: 1.5; }
+        .proxy-info code { background: rgba(0,0,0,0.3); padding: 0.2rem 0.5rem; border-radius: 4px; font-family: monospace; color: var(--light); }
+        @media (max-width: 768px) {
+            .input-section h1 { font-size: 2rem; }
+            .input-group { flex-direction: column; }
+            .score-grid { grid-template-columns: 1fr; }
+            .header-content { flex-direction: column; gap: 1rem; }
+        }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--darker); }
+        ::-webkit-scrollbar-thumb { background: var(--primary); border-radius: 4px; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <div class="bg-animation">
+        <div class="circle"></div>
+        <div class="circle"></div>
+        <div class="circle"></div>
+    </div>
+
+    <header class="header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-search-dollar"></i>
+                <span>SEO Master Pro</span>
+            </div>
+            <div style="display: flex; gap: 1rem; align-items: center;">
+                <div class="server-status" id="serverStatus">
+                    <span class="dot" id="serverDot"></span>
+                    <span id="serverText">Checking server...</span>
+                </div>
+                <button class="btn btn-secondary" onclick="resetApp()">
+                    <i class="fas fa-redo"></i> New Analysis
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <div id="inputSection" class="input-section">
+            <h1>Complete SEO Analysis</h1>
+            <p>Enter a website URL or paste HTML code to get comprehensive SEO insights</p>
+
+            <div class="input-group">
+                <input type="url" id="urlInput" placeholder="https://example.com" />
+                <button class="btn btn-primary" onclick="analyzeURL()">
+                    <i class="fas fa-search"></i> Analyze URL
+                </button>
+            </div>
+
+            <div class="proxy-info" id="proxyInfo">
+                <h3><i class="fas fa-server"></i> Local Server Mode</h3>
+                <p>For reliable URL fetching, run the Python server: <code>python server.py</code><br>
+                This enables direct website fetching without CORS restrictions.</p>
+            </div>
+
+            <div class="or-divider">OR</div>
+
+            <div class="paste-section">
+                <textarea id="htmlInput" placeholder="Paste HTML code here for deep analysis...
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Your Page Title</title>
+    <meta name=\"description\" content=\"Your description\">
+..."></textarea>
+                <button class="btn btn-primary" style="margin-top: 1rem; width: 100%;" onclick="analyzeHTML()">
+                    <i class="fas fa-code"></i> Analyze HTML Code
+                </button>
+            </div>
+        </div>
+
+        <div id="loadingSection" class="loading">
+            <div class="spinner"></div>
+            <h2>Analyzing Website...</h2>
+            <p id="loadingText">Fetching content...</p>
+        </div>
+
+        <div id="dashboard" class="dashboard">
+            <div class="overall-score">
+                <div class="circle-progress">
+                    <svg width="200" height="200">
+                        <circle class="track" cx="100" cy="100" r="88"></circle>
+                        <circle class="fill" id="scoreCircle" cx="100" cy="100" r="88" stroke-dasharray="552.9" stroke-dashoffset="552.9"></circle>
+                    </svg>
+                    <div class="score-text" id="overallScore">0</div>
+                </div>
+                <h2>Overall SEO Score</h2>
+                <div class="grade-badge" id="gradeBadge">Calculating...</div>
+            </div>
+
+            <div class="score-grid">
+                <div class="score-card">
+                    <div class="score-header">
+                        <span class="score-title">Content Quality</span>
+                        <div class="score-icon blue"><i class="fas fa-file-alt"></i></div>
+                    </div>
+                    <div class="score-value" id="contentScore">0</div>
+                    <div class="score-bar"><div class="score-bar-fill blue" id="contentBar" style="width: 0%"></div></div>
+                </div>
+                <div class="score-card">
+                    <div class="score-header">
+                        <span class="score-title">Technical SEO</span>
+                        <div class="score-icon green"><i class="fas fa-cogs"></i></div>
+                    </div>
+                    <div class="score-value" id="technicalScore">0</div>
+                    <div class="score-bar"><div class="score-bar-fill green" id="technicalBar" style="width: 0%"></div></div>
+                </div>
+                <div class="score-card">
+                    <div class="score-header">
+                        <span class="score-title">User Experience</span>
+                        <div class="score-icon yellow"><i class="fas fa-users"></i></div>
+                    </div>
+                    <div class="score-value" id="uxScore">0</div>
+                    <div class="score-bar"><div class="score-bar-fill yellow" id="uxBar" style="width: 0%"></div></div>
+                </div>
+                <div class="score-card">
+                    <div class="score-header">
+                        <span class="score-title">Authority Score</span>
+                        <div class="score-icon red"><i class="fas fa-link"></i></div>
+                    </div>
+                    <div class="score-value" id="authorityScore">0</div>
+                    <div class="score-bar"><div class="score-bar-fill red" id="authorityBar" style="width: 0%"></div></div>
+                </div>
+            </div>
+
+            <div class="export-bar">
+                <button class="btn btn-secondary" onclick="exportJSON()"><i class="fas fa-file-code"></i> Export JSON</button>
+                <button class="btn btn-secondary" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export CSV</button>
+                <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-tags"></i>
+                    <h2>Meta Tags & Snippet Preview</h2>
+                    <span class="badge status-good" id="metaBadge">Good</span>
+                </div>
+                <div id="metaPreview" class="meta-preview">
+                    <div class="url" id="metaUrl">example.com</div>
+                    <a href="#" class="title" id="metaTitle">Page Title</a>
+                    <div class="desc" id="metaDesc">Meta description will appear here...</div>
+                </div>
+                <table class="data-table" style="margin-top: 1.5rem;">
+                    <thead><tr><th>Tag</th><th>Content</th><th>Length</th><th>Status</th></tr></thead>
+                    <tbody id="metaTable"></tbody>
+                </table>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-key"></i>
+                    <h2>Keyword Analysis</h2>
+                    <span class="badge status-good" id="keywordBadge">Optimized</span>
+                </div>
+                <h3 style="margin-bottom: 1rem; color: var(--gray);">Top Keywords Found</h3>
+                <div class="keyword-cloud" id="keywordCloud"></div>
+                <h3 style="margin: 1.5rem 0 1rem; color: var(--gray);">Keyword Density</h3>
+                <table class="data-table">
+                    <thead><tr><th>Keyword</th><th>Count</th><th>Density</th><th>Status</th></tr></thead>
+                    <tbody id="keywordTable"></tbody>
+                </table>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-code"></i>
+                    <h2>Technical SEO Audit</h2>
+                    <span class="badge" id="techBadge">Audit</span>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Check</th><th>Status</th><th>Details</th></tr></thead>
+                    <tbody id="techTable"></tbody>
+                </table>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-align-left"></i>
+                    <h2>Content Quality Analysis</h2>
+                    <span class="badge" id="contentBadge">Analysis</span>
+                </div>
+                <div class="score-grid" style="margin-bottom: 1.5rem;">
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Word Count</span>
+                            <div class="score-icon blue"><i class="fas fa-font"></i></div>
+                        </div>
+                        <div class="score-value" id="wordCount">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Readability</span>
+                            <div class="score-icon green"><i class="fas fa-book-reader"></i></div>
+                        </div>
+                        <div class="score-value" id="readabilityScore">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Heading Structure</span>
+                            <div class="score-icon yellow"><i class="fas fa-heading"></i></div>
+                        </div>
+                        <div class="score-value" id="headingScore">0</div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom: 1rem; color: var(--gray);">Heading Hierarchy</h3>
+                <ul class="check-list" id="headingList"></ul>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-mobile-alt"></i>
+                    <h2>User Experience (UX)</h2>
+                    <span class="badge" id="uxBadge">Analysis</span>
+                </div>
+                <table class="data-table">
+                    <thead><tr><th>Factor</th><th>Status</th><th>Recommendation</th></tr></thead>
+                    <tbody id="uxTable"></tbody>
+                </table>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-network-wired"></i>
+                    <h2>Backlinks & Authority</h2>
+                    <span class="badge" id="backlinkBadge">Analysis</span>
+                </div>
+                <div class="score-grid" style="margin-bottom: 1.5rem;">
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Internal Links</span>
+                            <div class="score-icon blue"><i class="fas fa-link"></i></div>
+                        </div>
+                        <div class="score-value" id="internalLinks">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">External Links</span>
+                            <div class="score-icon green"><i class="fas fa-external-link-alt"></i></div>
+                        </div>
+                        <div class="score-value" id="externalLinks">0</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Images</span>
+                            <div class="score-icon yellow"><i class="fas fa-images"></i></div>
+                        </div>
+                        <div class="score-value" id="imageCount">0</div>
+                    </div>
+                </div>
+                <h3 style="margin-bottom: 1rem; color: var(--gray);">Link Analysis</h3>
+                <ul class="check-list" id="linkList"></ul>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <h2>Performance Metrics</h2>
+                    <span class="badge" id="perfBadge">Analysis</span>
+                </div>
+                <div class="score-grid">
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Page Size</span>
+                            <div class="score-icon blue"><i class="fas fa-weight-hanging"></i></div>
+                        </div>
+                        <div class="score-value" id="pageSize">0 KB</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Load Time Est.</span>
+                            <div class="score-icon green"><i class="fas fa-clock"></i></div>
+                        </div>
+                        <div class="score-value" id="loadTime">0s</div>
+                    </div>
+                    <div class="score-card">
+                        <div class="score-header">
+                            <span class="score-title">Resources</span>
+                            <div class="score-icon yellow"><i class="fas fa-cubes"></i></div>
+                        </div>
+                        <div class="score-value" id="resourceCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="analysis-section">
+                <div class="section-header">
+                    <i class="fas fa-lightbulb"></i>
+                    <h2>AI-Powered Recommendations</h2>
+                    <span class="badge status-warn" id="recBadge">Action Items</span>
+                </div>
+                <div id="recommendations"></div>
+            </div>
+        </div>
+    </div>
+<script>
+let analysisData = {};
+let serverAvailable = false;
+
+async function checkServer() {
+    try {
+        const response = await fetch('http://localhost:5000/health', { method: 'GET', mode: 'cors' });
+        if (response.ok) {
+            serverAvailable = true;
+            document.getElementById('serverDot').classList.remove('offline');
+            document.getElementById('serverText').textContent = 'Local Server Connected';
+            document.getElementById('proxyInfo').innerHTML = '<h3><i class="fas fa-check-circle"></i> Local Server Active</h3><p>Python server is running on port 5000. URL fetching is enabled and working!</p>';
+            document.getElementById('proxyInfo').style.background = 'rgba(16,185,129,0.1)';
+            document.getElementById('proxyInfo').style.borderColor = 'rgba(16,185,129,0.3)';
+        }
+    } catch (e) {
+        serverAvailable = false;
+        document.getElementById('serverDot').classList.add('offline');
+        document.getElementById('serverText').textContent = 'Server Offline - Use HTML Paste';
+    }
+}
+
+checkServer();
+
+function resetApp() {
+    document.getElementById('inputSection').style.display = 'block';
+    document.getElementById('dashboard').classList.remove('active');
+    document.getElementById('urlInput').value = '';
+    document.getElementById('htmlInput').value = '';
+    window.scrollTo(0, 0);
+}
+
+async function analyzeURL() {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) { alert('Please enter a URL'); return; }
+    showLoading('Fetching website content...');
+    if (serverAvailable) {
+        try {
+            const response = await fetch('http://localhost:5000/fetch', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ url: url })
+            });
+            if (!response.ok) throw new Error('Server error');
+            const data = await response.json();
+            if (data.error) throw new Error(data.error);
+            analyzeContent(data.html, url);
+        } catch (e) {
+            hideLoading();
+            alert('Local server error: ' + e.message + '\n\nFalling back to public proxies...\nOr paste HTML directly.');
+            tryPublicProxies(url);
+        }
+    } else {
+        tryPublicProxies(url);
+    }
+}
+
+async function tryPublicProxies(url) {
+    showLoading('Trying public CORS proxies...');
+    const proxies = [
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`,
+        `https://api.cors.lol/?url=${encodeURIComponent(url)}`,
+        `https://proxy.corsfix.com/?url=${encodeURIComponent(url)}`
+    ];
+    for (let i = 0; i < proxies.length; i++) {
+        try {
+            document.getElementById('loadingText').textContent = `Trying proxy ${i+1}/${proxies.length}...`;
+            const response = await fetch(proxies[i], { method: 'GET', headers: { 'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8' } });
+            if (response.ok) {
+                const html = await response.text();
+                if (html.length > 100) { analyzeContent(html, url); return; }
+            }
+        } catch (e) { continue; }
+    }
+    hideLoading();
+    alert('All proxies failed. Please:\n1. Run the Python server (python server.py)\n2. Or paste HTML code directly');
+}
+
+function analyzeHTML() {
+    const html = document.getElementById('htmlInput').value.trim();
+    if (!html) { alert('Please paste HTML code'); return; }
+    showLoading('Analyzing HTML content...');
+    setTimeout(() => analyzeContent(html, 'Pasted HTML'), 100);
+}
+
+function showLoading(text) {
+    document.getElementById('inputSection').style.display = 'none';
+    document.getElementById('loadingSection').classList.add('active');
+    document.getElementById('loadingText').textContent = text;
+}
+
+function hideLoading() {
+    document.getElementById('loadingSection').classList.remove('active');
+}
+
+function analyzeContent(html, source) {
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(html, 'text/html');
+    analysisData = {
+        source: source, timestamp: new Date().toISOString(),
+        meta: analyzeMeta(doc, source), keywords: analyzeKeywords(doc),
+        technical: analyzeTechnical(doc), content: analyzeContentQuality(doc),
+        ux: analyzeUX(doc), backlinks: analyzeBacklinks(doc),
+        performance: analyzePerformance(html, doc)
+    };
+    const scores = calculateScores(analysisData);
+    analysisData.scores = scores;
+    displayResults(scores);
+    hideLoading();
+    document.getElementById('dashboard').classList.add('active');
+    window.scrollTo(0, 0);
+}
+
+function analyzeMeta(doc, source) {
+    const title = doc.querySelector('title');
+    const description = doc.querySelector('meta[name="description"]');
+    const keywords = doc.querySelector('meta[name="keywords"]');
+    const robots = doc.querySelector('meta[name="robots"]');
+    const canonical = doc.querySelector('link[rel="canonical"]');
+    const ogTitle = doc.querySelector('meta[property="og:title"]');
+    const ogDesc = doc.querySelector('meta[property="og:description"]');
+    const ogImage = doc.querySelector('meta[property="og:image"]');
+    const twitterCard = doc.querySelector('meta[name="twitter:card"]');
+    const viewport = doc.querySelector('meta[name="viewport"]');
+    const charset = doc.querySelector('meta[charset]') || doc.querySelector('meta[http-equiv="Content-Type"]');
+    const lang = doc.documentElement.lang;
+    const titleText = title ? title.textContent : '';
+    const descText = description ? description.getAttribute('content') : '';
+    let url = 'example.com';
+    try { url = source === 'Pasted HTML' ? 'example.com' : new URL(source).hostname; } catch(e) {}
+    return {
+        title: { content: titleText, length: titleText.length, status: titleText.length >= 30 && titleText.length <= 60 ? 'good' : titleText.length > 0 ? 'warn' : 'bad' },
+        description: { content: descText, length: descText.length, status: descText.length >= 120 && descText.length <= 160 ? 'good' : descText.length > 0 ? 'warn' : 'bad' },
+        keywords: { content: keywords ? keywords.getAttribute('content') : '', status: keywords ? 'good' : 'warn' },
+        robots: { content: robots ? robots.getAttribute('content') : 'index, follow', status: 'good' },
+        canonical: { content: canonical ? canonical.getAttribute('href') : '', status: canonical ? 'good' : 'warn' },
+        ogTitle: { content: ogTitle ? ogTitle.getAttribute('content') : '', status: ogTitle ? 'good' : 'warn' },
+        ogDesc: { content: ogDesc ? ogDesc.getAttribute('content') : '', status: ogDesc ? 'good' : 'warn' },
+        ogImage: { content: ogImage ? ogImage.getAttribute('content') : '', status: ogImage ? 'good' : 'warn' },
+        twitterCard: { content: twitterCard ? twitterCard.getAttribute('content') : '', status: twitterCard ? 'good' : 'warn' },
+        viewport: { content: viewport ? viewport.getAttribute('content') : '', status: viewport ? 'good' : 'bad' },
+        charset: { content: charset ? (charset.getAttribute('charset') || 'UTF-8') : '', status: charset ? 'good' : 'bad' },
+        lang: { content: lang || '', status: lang ? 'good' : 'warn' },
+        url: url, preview: { title: titleText || 'No Title', desc: descText || 'No description available', url: url }
+    };
+}
+
+function analyzeKeywords(doc) {
+    const text = doc.body ? doc.body.innerText : '';
+    const words = text.toLowerCase().match(/\b[a-z]{3,}\b/g) || [];
+    const stopWords = new Set(['the','and','for','are','but','not','you','all','can','had','her','was','one','our','out','day','get','has','him','his','how','its','may','new','now','old','see','two','who','boy','did','she','use','her','way','many','oil','sit','set','run','eat','far','sea','eye','ago','off','too','any','say','man','try','ask','end','why','let','put','say','she','try','way','own','say','too','old','tell','very','when','much','would','there','their','what','said','each','which','will','about','could','other','after','first','never','these','think','where','being','every','great','might','shall','still','those','while','this','that','with','have','from','they','know','want','been','good','much','some','time','come','than','them','well','were']);
+    const wordFreq = {};
+    words.forEach(word => { if (!stopWords.has(word) && word.length > 3) { wordFreq[word] = (wordFreq[word] || 0) + 1; } });
+    const sorted = Object.entries(wordFreq).sort((a,b) => b[1]-a[1]).slice(0,20);
+    const totalWords = words.length;
+    return sorted.map(([word,count]) => ({ word, count, density: ((count/totalWords)*100).toFixed(2), status: count > 5 ? 'good' : 'warn' }));
+}
+
+function analyzeTechnical(doc) {
+    const checks = [];
+    checks.push({ name: 'HTTPS Security', status: 'warn', details: 'Check if site uses HTTPS' });
+    const schema = doc.querySelectorAll('script[type="application/ld+json"]');
+    checks.push({ name: 'Schema Markup', status: schema.length > 0 ? 'good' : 'warn', details: schema.length > 0 ? `${schema.length} schemas found` : 'No structured data found' });
+    const sitemap = doc.querySelector('link[rel="sitemap"]');
+    checks.push({ name: 'Sitemap Reference', status: sitemap ? 'good' : 'warn', details: sitemap ? 'Found' : 'Not found in HTML' });
+    const robots = doc.querySelector('meta[name="robots"]');
+    checks.push({ name: 'Robots Meta', status: robots ? 'good' : 'warn', details: robots ? robots.getAttribute('content') : 'Using default' });
+    const hreflang = doc.querySelectorAll('link[rel="alternate"][hreflang]');
+    checks.push({ name: 'Hreflang Tags', status: hreflang.length > 0 ? 'good' : 'warn', details: hreflang.length > 0 ? `${hreflang.length} languages` : 'No multilingual setup' });
+    const amp = doc.querySelector('html[amp]') || doc.querySelector('html[\u26a1]');
+    checks.push({ name: 'AMP Version', status: amp ? 'good' : 'warn', details: amp ? 'AMP enabled' : 'No AMP detected' });
+    const favicon = doc.querySelector('link[rel="icon"]') || doc.querySelector('link[rel="shortcut icon"]');
+    checks.push({ name: 'Favicon', status: favicon ? 'good' : 'bad', details: favicon ? 'Found' : 'Missing favicon' });
+    const doctype = doc.doctype;
+    checks.push({ name: 'HTML5 Doctype', status: doctype && doctype.name === 'html' ? 'good' : 'warn', details: doctype ? 'Valid' : 'Check doctype' });
+    const styleTags = doc.querySelectorAll('style');
+    checks.push({ name: 'Inline CSS', status: styleTags.length < 3 ? 'good' : 'warn', details: `${styleTags.length} style tags` });
+    const inlineScripts = doc.querySelectorAll('script:not([src])');
+    checks.push({ name: 'Inline JavaScript', status: inlineScripts.length < 5 ? 'good' : 'warn', details: `${inlineScripts.length} inline scripts` });
+    const images = doc.querySelectorAll('img');
+    const missingAlt = Array.from(images).filter(img => !img.getAttribute('alt')).length;
+    checks.push({ name: 'Image Alt Tags', status: missingAlt === 0 ? 'good' : missingAlt < 5 ? 'warn' : 'bad', details: `${missingAlt} missing alt tags` });
+    const links = doc.querySelectorAll('a[href]');
+    const emptyLinks = Array.from(links).filter(a => !a.getAttribute('href') || a.getAttribute('href') === '#').length;
+    checks.push({ name: 'Link Integrity', status: emptyLinks === 0 ? 'good' : 'warn', details: `${emptyLinks} empty/broken links` });
+    const viewport = doc.querySelector('meta[name="viewport"]');
+    checks.push({ name: 'Mobile Viewport', status: viewport ? 'good' : 'bad', details: viewport ? 'Configured' : 'Missing viewport meta' });
+    return checks;
+}
+
+function analyzeContentQuality(doc) {
+    const text = doc.body ? doc.body.innerText : '';
+    const words = text.trim().split(/\s+/).filter(w => w.length > 0);
+    const wordCount = words.length;
+    const sentences = text.split(/[.!?]+/).filter(s => s.trim().length > 0);
+    const syllables = words.reduce((count, word) => { return count + Math.max(1, word.toLowerCase().match(/[aeiouy]{1,2}/g)?.length || 0); }, 0);
+    const avgSentenceLength = sentences.length > 0 ? wordCount / sentences.length : 0;
+    const avgSyllablesPerWord = wordCount > 0 ? syllables / wordCount : 0;
+    const fleschScore = 206.835 - (1.015 * avgSentenceLength) - (84.6 * avgSyllablesPerWord);
+    const readability = Math.max(0, Math.min(100, fleschScore));
+    const h1 = doc.querySelectorAll('h1');
+    const h2 = doc.querySelectorAll('h2');
+    const h3 = doc.querySelectorAll('h3');
+    const h4 = doc.querySelectorAll('h4');
+    const h5 = doc.querySelectorAll('h5');
+    const h6 = doc.querySelectorAll('h6');
+    const headings = [
+        { level: 'H1', count: h1.length, status: h1.length === 1 ? 'good' : h1.length > 1 ? 'warn' : 'bad' },
+        { level: 'H2', count: h2.length, status: h2.length > 0 ? 'good' : 'warn' },
+        { level: 'H3', count: h3.length, status: 'good' },
+        { level: 'H4', count: h4.length, status: 'good' },
+        { level: 'H5', count: h5.length, status: 'good' },
+        { level: 'H6', count: h6.length, status: 'good' }
+    ];
+    const dates = text.match(/\b(19|20)\d{2}\b/g) || [];
+    const currentYear = new Date().getFullYear();
+    const hasRecentDate = dates.some(d => parseInt(d) >= currentYear - 1);
+    const paragraphs = doc.querySelectorAll('p');
+    const avgParagraphLength = paragraphs.length > 0 ? wordCount / paragraphs.length : 0;
+    return { wordCount, readability: Math.round(readability), headings, paragraphCount: paragraphs.length, avgParagraphLength: Math.round(avgParagraphLength), hasRecentDate, sentenceCount: sentences.length, avgSentenceLength: Math.round(avgSentenceLength) };
+}
+
+function analyzeUX(doc) {
+    const checks = [];
+    const viewport = doc.querySelector('meta[name="viewport"]');
+    checks.push({ factor: 'Mobile Responsiveness', status: viewport ? 'good' : 'bad', recommendation: viewport ? 'Viewport properly configured' : 'Add viewport meta tag' });
+    const smallText = doc.querySelectorAll('font[size="1"], font[size="2"]');
+    checks.push({ factor: 'Readable Font Sizes', status: smallText.length === 0 ? 'good' : 'warn', recommendation: smallText.length === 0 ? 'Good font sizing' : 'Avoid very small font sizes' });
+    checks.push({ factor: 'Color Contrast', status: 'good', recommendation: 'Ensure WCAG 2.1 AA contrast ratios' });
+    const nav = doc.querySelector('nav') || doc.querySelector('header');
+    checks.push({ factor: 'Clear Navigation', status: nav ? 'good' : 'warn', recommendation: nav ? 'Navigation structure found' : 'Add semantic navigation' });
+    const search = doc.querySelector('input[type="search"]') || doc.querySelector('form[role="search"]');
+    checks.push({ factor: 'Search Functionality', status: search ? 'good' : 'warn', recommendation: search ? 'Search available' : 'Consider adding site search' });
+    const breadcrumbs = doc.querySelector('[class*="breadcrumb"]') || doc.querySelector('[class*="breadcrumbs"]');
+    checks.push({ factor: 'Breadcrumbs', status: breadcrumbs ? 'good' : 'warn', recommendation: breadcrumbs ? 'Breadcrumbs found' : 'Add breadcrumb navigation' });
+    const footer = doc.querySelector('footer');
+    checks.push({ factor: 'Footer Information', status: footer ? 'good' : 'warn', recommendation: footer ? 'Footer present' : 'Add footer with key links' });
+    const lazyImages = doc.querySelectorAll('img[loading="lazy"]');
+    const totalImages = doc.querySelectorAll('img');
+    checks.push({ factor: 'Lazy Loading', status: lazyImages.length > 0 ? 'good' : 'warn', recommendation: lazyImages.length > 0 ? `${lazyImages.length}/${totalImages.length} images lazy-loaded` : 'Implement lazy loading for images' });
+    const inputsWithoutLabels = doc.querySelectorAll('input:not([type="hidden"]):not([type="submit"]):not([type="button"])');
+    let missingLabels = 0;
+    inputsWithoutLabels.forEach(input => {
+        const id = input.id;
+        const ariaLabel = input.getAttribute('aria-label');
+        const ariaLabelledBy = input.getAttribute('aria-labelledby');
+        const hasLabel = id && doc.querySelector(`label[for="${id}"]`);
+        if (!hasLabel && !ariaLabel && !ariaLabelledBy && !input.placeholder) missingLabels++;
+    });
+    checks.push({ factor: 'Form Accessibility', status: missingLabels === 0 ? 'good' : 'warn', recommendation: missingLabels === 0 ? 'All forms properly labeled' : `${missingLabels} inputs missing labels` });
+    const text = doc.body ? doc.body.innerText : '';
+    const avgWordsPerSentence = text.split(/\s+/).length / (text.split(/[.!?]+/).length || 1);
+    checks.push({ factor: 'Content Readability', status: avgWordsPerSentence < 25 ? 'good' : 'warn', recommendation: avgWordsPerSentence < 25 ? 'Good sentence length' : 'Shorten sentences for better readability' });
+    return checks;
+}
+
+function analyzeBacklinks(doc) {
+    const links = doc.querySelectorAll('a[href]');
+    const internalLinks = [];
+    const externalLinks = [];
+    const nofollowLinks = [];
+    links.forEach(link => {
+        const href = link.getAttribute('href') || '';
+        const rel = link.getAttribute('rel') || '';
+        const isNofollow = rel.includes('nofollow');
+        const isExternal = href.startsWith('http') && !href.includes(window.location.hostname);
+        if (isExternal) { externalLinks.push({ href, text: link.textContent.trim(), nofollow: isNofollow }); }
+        else if (href.startsWith('/') || href.startsWith('#') || href.startsWith('./')) { internalLinks.push({ href, text: link.textContent.trim() }); }
+        if (isNofollow) { nofollowLinks.push({ href, text: link.textContent.trim() }); }
+    });
+    const images = doc.querySelectorAll('img');
+    const imagesWithAlt = Array.from(images).filter(img => img.getAttribute('alt')).length;
+    const socialPatterns = ['facebook', 'twitter', 'linkedin', 'instagram', 'youtube', 'github'];
+    const socialLinks = Array.from(links).filter(link => {
+        const href = link.getAttribute('href') || '';
+        return socialPatterns.some(pattern => href.includes(pattern));
+    });
+    return { internalCount: internalLinks.length, externalCount: externalLinks.length, nofollowCount: nofollowLinks.length, imageCount: images.length, imagesWithAlt, socialLinks: socialLinks.length, internalLinks: internalLinks.slice(0,10), externalLinks: externalLinks.slice(0,10) };
+}
+
+function analyzePerformance(html, doc) {
+    const pageSize = new Blob([html]).size;
+    const scripts = doc.querySelectorAll('script[src]');
+    const stylesheets = doc.querySelectorAll('link[rel="stylesheet"]');
+    const images = doc.querySelectorAll('img');
+    const iframes = doc.querySelectorAll('iframe');
+    const resourceCount = scripts.length + stylesheets.length + images.length + iframes.length;
+    const estimatedLoadTime = (pageSize / 50000) + (resourceCount * 0.1);
+    const hasMinification = html.length > 0 && !html.includes('\n  ');
+    return { pageSize, pageSizeKB: (pageSize/1024).toFixed(2), resourceCount, scripts: scripts.length, stylesheets: stylesheets.length, images: images.length, iframes: iframes.length, estimatedLoadTime: estimatedLoadTime.toFixed(2), hasMinification: hasMinification ? 'likely' : 'unlikely' };
+}
+
+function calculateScores(data) {
+    let contentScore = 0;
+    const wc = data.content.wordCount;
+    if (wc > 1000) contentScore += 40; else if (wc > 500) contentScore += 30; else if (wc > 300) contentScore += 20; else contentScore += 10;
+    contentScore += Math.min(30, data.content.readability / 3);
+    const h1Good = data.content.headings[0].status === 'good';
+    const h2Good = data.content.headings[1].status === 'good';
+    contentScore += h1Good ? 15 : 0;
+    contentScore += h2Good ? 15 : 0;
+    let technicalScore = 0;
+    data.technical.forEach(check => { if (check.status === 'good') technicalScore += 8; else if (check.status === 'warn') technicalScore += 4; });
+    technicalScore = Math.min(100, technicalScore);
+    let uxScore = 0;
+    data.ux.forEach(check => { if (check.status === 'good') uxScore += 11; else if (check.status === 'warn') uxScore += 5; });
+    uxScore = Math.min(100, uxScore);
+    let authorityScore = 0;
+    authorityScore += Math.min(40, data.backlinks.externalCount * 4);
+    authorityScore += Math.min(30, data.backlinks.internalCount * 2);
+    authorityScore += data.backlinks.socialLinks > 0 ? 15 : 0;
+    authorityScore += (data.backlinks.imagesWithAlt / Math.max(1, data.backlinks.imageCount)) * 15;
+    authorityScore = Math.min(100, authorityScore);
+    const overall = Math.round((contentScore + technicalScore + uxScore + authorityScore) / 4);
+    return { overall, content: Math.round(contentScore), technical: Math.round(technicalScore), ux: Math.round(uxScore), authority: Math.round(authorityScore) };
+}
+
+function displayResults(scores) {
+    const circle = document.getElementById('scoreCircle');
+    const circumference = 2 * Math.PI * 88;
+    const offset = circumference - (scores.overall / 100) * circumference;
+    setTimeout(() => {
+        circle.style.strokeDashoffset = offset;
+        circle.style.stroke = scores.overall >= 80 ? '#10b981' : scores.overall >= 60 ? '#f59e0b' : '#ef4444';
+    }, 100);
+    animateValue('overallScore', 0, scores.overall, 1500);
+    const gradeBadge = document.getElementById('gradeBadge');
+    let grade = 'F'; let gradeClass = 'grade-d';
+    if (scores.overall >= 90) { grade = 'A+'; gradeClass = 'grade-a'; }
+    else if (scores.overall >= 80) { grade = 'A'; gradeClass = 'grade-a'; }
+    else if (scores.overall >= 70) { grade = 'B'; gradeClass = 'grade-b'; }
+    else if (scores.overall >= 60) { grade = 'C'; gradeClass = 'grade-c'; }
+    else if (scores.overall >= 50) { grade = 'D'; gradeClass = 'grade-d'; }
+    gradeBadge.textContent = `Grade: ${grade}`;
+    gradeBadge.className = `grade-badge ${gradeClass}`;
+    animateValue('contentScore', 0, scores.content, 1000);
+    animateValue('technicalScore', 0, scores.technical, 1000);
+    animateValue('uxScore', 0, scores.ux, 1000);
+    animateValue('authorityScore', 0, scores.authority, 1000);
+    setTimeout(() => {
+        document.getElementById('contentBar').style.width = scores.content + '%';
+        document.getElementById('technicalBar').style.width = scores.technical + '%';
+        document.getElementById('uxBar').style.width = scores.ux + '%';
+        document.getElementById('authorityBar').style.width = scores.authority + '%';
+    }, 200);
+    const meta = analysisData.meta;
+    document.getElementById('metaUrl').textContent = meta.url;
+    document.getElementById('metaTitle').textContent = meta.preview.title;
+    document.getElementById('metaDesc').textContent = meta.preview.desc;
+    const metaTable = document.getElementById('metaTable');
+    metaTable.innerHTML = `
+        <tr><td>Title</td><td>${meta.title.content || 'Missing'}</td><td>${meta.title.length} chars</td><td><span class="status-badge status-${meta.title.status}">${meta.title.status}</span></td></tr>
+        <tr><td>Description</td><td>${meta.description.content || 'Missing'}</td><td>${meta.description.length} chars</td><td><span class="status-badge status-${meta.description.status}">${meta.description.status}</span></td></tr>
+        <tr><td>Keywords</td><td>${meta.keywords.content || 'None'}</td><td>-</td><td><span class="status-badge status-${meta.keywords.status}">${meta.keywords.status}</span></td></tr>
+        <tr><td>Robots</td><td>${meta.robots.content}</td><td>-</td><td><span class="status-badge status-good">good</span></td></tr>
+        <tr><td>Canonical</td><td>${meta.canonical.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.canonical.status}">${meta.canonical.status}</span></td></tr>
+        <tr><td>OG Title</td><td>${meta.ogTitle.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.ogTitle.status}">${meta.ogTitle.status}</span></td></tr>
+        <tr><td>OG Description</td><td>${meta.ogDesc.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.ogDesc.status}">${meta.ogDesc.status}</span></td></tr>
+        <tr><td>OG Image</td><td>${meta.ogImage.content ? 'Present' : 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.ogImage.status}">${meta.ogImage.status}</span></td></tr>
+        <tr><td>Twitter Card</td><td>${meta.twitterCard.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.twitterCard.status}">${meta.twitterCard.status}</span></td></tr>
+        <tr><td>Viewport</td><td>${meta.viewport.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.viewport.status}">${meta.viewport.status}</span></td></tr>
+        <tr><td>Charset</td><td>${meta.charset.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.charset.status}">${meta.charset.status}</span></td></tr>
+        <tr><td>Language</td><td>${meta.lang.content || 'Missing'}</td><td>-</td><td><span class="status-badge status-${meta.lang.status}">${meta.lang.status}</span></td></tr>
+    `;
+    const keywordCloud = document.getElementById('keywordCloud');
+    keywordCloud.innerHTML = analysisData.keywords.map(k => `<span class="keyword-tag">${k.word}<span class="volume">${k.count}x</span></span>`).join('');
+    const keywordTable = document.getElementById('keywordTable');
+    keywordTable.innerHTML = analysisData.keywords.slice(0,10).map(k => `<tr><td>${k.word}</td><td>${k.count}</td><td>${k.density}%</td><td><span class="status-badge status-${k.status}">${k.status}</span></td></tr>`).join('');
+    const techTable = document.getElementById('techTable');
+    techTable.innerHTML = analysisData.technical.map(t => `<tr><td>${t.name}</td><td><span class="status-badge status-${t.status}">${t.status}</span></td><td>${t.details}</td></tr>`).join('');
+    document.getElementById('wordCount').textContent = analysisData.content.wordCount;
+    document.getElementById('readabilityScore').textContent = analysisData.content.readability;
+    const headingScore = analysisData.content.headings.filter(h => h.status === 'good').length / analysisData.content.headings.length * 100;
+    document.getElementById('headingScore').textContent = Math.round(headingScore);
+    const headingList = document.getElementById('headingList');
+    headingList.innerHTML = analysisData.content.headings.map(h => `<li><i class="fas fa-${h.status === 'good' ? 'check-circle' : h.status === 'warn' ? 'exclamation-circle' : 'times-circle'}"></i> ${h.level}: ${h.count} found ${h.status === 'good' ? '(Good)' : h.status === 'warn' ? '(Warning)' : '(Missing)'}</li>`).join('');
+    const uxTable = document.getElementById('uxTable');
+    uxTable.innerHTML = analysisData.ux.map(u => `<tr><td>${u.factor}</td><td><span class="status-badge status-${u.status}">${u.status}</span></td><td>${u.recommendation}</td></tr>`).join('');
+    document.getElementById('internalLinks').textContent = analysisData.backlinks.internalCount;
+    document.getElementById('externalLinks').textContent = analysisData.backlinks.externalCount;
+    document.getElementById('imageCount').textContent = analysisData.backlinks.imageCount;
+    const linkList = document.getElementById('linkList');
+    const altRatio = analysisData.backlinks.imageCount > 0 ? Math.round((analysisData.backlinks.imagesWithAlt / analysisData.backlinks.imageCount) * 100) : 0;
+    linkList.innerHTML = `
+        <li><i class="fas fa-${analysisData.backlinks.internalCount > 0 ? 'check-circle' : 'exclamation-circle'}"></i> ${analysisData.backlinks.internalCount} internal links ${analysisData.backlinks.internalCount > 0 ? '(Good)' : '(Add more)'}</li>
+        <li><i class="fas fa-${analysisData.backlinks.externalCount > 0 ? 'check-circle' : 'exclamation-circle'}"></i> ${analysisData.backlinks.externalCount} external links ${analysisData.backlinks.externalCount > 0 ? '(Good)' : '(Consider adding)'}</li>
+        <li><i class="fas fa-${analysisData.backlinks.socialLinks > 0 ? 'check-circle' : 'exclamation-circle'}"></i> ${analysisData.backlinks.socialLinks} social media links ${analysisData.backlinks.socialLinks > 0 ? '(Good)' : '(Add social links)'}</li>
+        <li><i class="fas fa-${altRatio > 80 ? 'check-circle' : altRatio > 50 ? 'exclamation-circle' : 'times-circle'}"></i> ${altRatio}% images have alt text (${analysisData.backlinks.imagesWithAlt}/${analysisData.backlinks.imageCount})</li>
+        <li><i class="fas fa-${analysisData.backlinks.nofollowCount > 0 ? 'check-circle' : 'exclamation-circle'}"></i> ${analysisData.backlinks.nofollowCount} nofollow links ${analysisData.backlinks.nofollowCount > 0 ? '(Good for SEO)' : '(Add nofollow where needed)'}</li>
+    `;
+    document.getElementById('pageSize').textContent = analysisData.performance.pageSizeKB + ' KB';
+    document.getElementById('loadTime').textContent = analysisData.performance.estimatedLoadTime + 's';
+    document.getElementById('resourceCount').textContent = analysisData.performance.resourceCount;
+    generateRecommendations();
+}
+
+function generateRecommendations() {
+    const recs = [];
+    const data = analysisData;
+    if (data.meta.title.length < 30 || data.meta.title.length > 60) {
+        recs.push({ title: 'Optimize Title Tag', text: `Your title is ${data.meta.title.length} characters. Ideal length is 50-60 characters for optimal display in search results.`, priority: 'high' });
+    }
+    if (data.meta.description.length < 120 || data.meta.description.length > 160) {
+        recs.push({ title: 'Improve Meta Description', text: `Your description is ${data.meta.description.length} characters. Aim for 150-160 characters to maximize CTR.`, priority: 'high' });
+    }
+    if (data.content.wordCount < 500) {
+        recs.push({ title: 'Increase Content Length', text: `Current word count: ${data.content.wordCount}. Google favors comprehensive content (1000+ words) for competitive keywords.`, priority: 'high' });
+    }
+    if (data.content.headings[0].count !== 1) {
+        recs.push({ title: 'Fix H1 Tag', text: `You have ${data.content.headings[0].count} H1 tags. Use exactly one H1 per page for proper SEO structure.`, priority: 'high' });
+    }
+    if (data.backlinks.imagesWithAlt < data.backlinks.imageCount) {
+        const missing = data.backlinks.imageCount - data.backlinks.imagesWithAlt;
+        recs.push({ title: 'Add Alt Text to Images', text: `${missing} images missing alt text. Alt text improves accessibility and image SEO.`, priority: 'medium' });
+    }
+    if (!data.meta.ogTitle.content) {
+        recs.push({ title: 'Add Open Graph Tags', text: 'Missing Open Graph tags. These control how your content appears when shared on social media.', priority: 'medium' });
+    }
+    if (data.technical.find(t => t.name === 'Schema Markup').status === 'warn') {
+        recs.push({ title: 'Implement Schema Markup', text: 'Add structured data (JSON-LD) to help search engines understand your content better.', priority: 'medium' });
+    }
+    if (data.performance.pageSize > 500000) {
+        recs.push({ title: 'Optimize Page Size', text: `Page size is ${data.performance.pageSizeKB}KB. Compress images and minify CSS/JS for faster loading.`, priority: 'medium' });
+    }
+    if (data.backlinks.internalCount < 3) {
+        recs.push({ title: 'Add Internal Links', text: 'Internal linking helps distribute page authority and improves site navigation.', priority: 'low' });
+    }
+    if (data.content.readability < 60) {
+        recs.push({ title: 'Improve Readability', text: `Flesch score: ${data.content.readability}. Use shorter sentences and simpler words for better user engagement.`, priority: 'low' });
+    }
+    const recContainer = document.getElementById('recommendations');
+    recContainer.innerHTML = recs.map(r => `
+        <div class="rec-card">
+            <h4><i class="fas fa-arrow-right"></i> ${r.title}</h4>
+            <p>${r.text}</p>
+            <span class="priority priority-${r.priority}">${r.priority.toUpperCase()} PRIORITY</span>
+        </div>
+    `).join('') || '<p style="color: var(--gray);">No critical issues found! Your SEO is well-optimized.</p>';
+}
+
+function animateValue(id, start, end, duration) {
+    const obj = document.getElementById(id);
+    const range = end - start;
+    const minTimer = 50;
+    let stepTime = Math.abs(Math.floor(duration / range));
+    stepTime = Math.max(stepTime, minTimer);
+    let startTime = new Date().getTime();
+    let endTime = startTime + duration;
+    let timer;
+    function run() {
+        let now = new Date().getTime();
+        let remaining = Math.max((endTime - now) / duration, 0);
+        let value = Math.round(end - (remaining * range));
+        obj.innerHTML = value;
+        if (value == end) { clearInterval(timer); }
+    }
+    timer = setInterval(run, stepTime);
+    run();
+}
+
+function exportJSON() {
+    const dataStr = JSON.stringify(analysisData, null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seo-analysis-${new Date().getTime()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+
+function exportCSV() {
+    let csv = 'Category,Item,Value,Status\n';
+    csv += `Meta,Title,"${analysisData.meta.title.content}",${analysisData.meta.title.status}\n`;
+    csv += `Meta,Description,"${analysisData.meta.description.content}",${analysisData.meta.description.status}\n`;
+    csv += `Content,Word Count,${analysisData.content.wordCount},good\n`;
+    csv += `Content,Readability,${analysisData.content.readability},good\n`;
+    csv += `Technical,Checks Passed,${analysisData.technical.filter(t => t.status === 'good').length},good\n`;
+    csv += `Technical,Checks Warned,${analysisData.technical.filter(t => t.status === 'warn').length},warn\n`;
+    csv += `Backlinks,Internal Links,${analysisData.backlinks.internalCount},good\n`;
+    csv += `Backlinks,External Links,${analysisData.backlinks.externalCount},good\n`;
+    csv += `Performance,Page Size,${analysisData.performance.pageSizeKB}KB,good\n`;
+    csv += `Scores,Overall,${analysisData.scores.overall},${analysisData.scores.overall >= 80 ? 'good' : 'warn'}\n`;
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `seo-report-${new Date().getTime()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+}
+</script>
+</body>
+</html>
