@@ -458,7 +458,7 @@ async function analyzeURL() {
     showLoading('Fetching website content...');
     if (serverAvailable) {
         try {
-            const response = await fetch('http://localhost:5000/fetch', {
+            const response = await fetch('https://seo-analyzer-3xeg.onrender.com/fetch', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ url: url })
