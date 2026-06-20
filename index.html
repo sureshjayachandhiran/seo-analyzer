@@ -426,7 +426,7 @@ let serverAvailable = false;
 
 async function checkServer() {
     try {
-        const response = await fetch('http://localhost:5000/health', { method: 'GET', mode: 'cors' });
+        const response = await fetch('https://seo-analyzer-3xeg.onrender.com/health', { method: 'GET', mode: 'cors' });
         if (response.ok) {
             serverAvailable = true;
             document.getElementById('serverDot').classList.remove('offline');
